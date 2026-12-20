@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>קטלוג דגמים</title>
+  <!-- טעינת Tailwind CSS לעיצוב רספונסיבי ונקי -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- טעינת גופן עברי נקי וקריא (Heebo) מ-Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #000000;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* אנימציה עדינה לפתיחת תמונה במסך מלא */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .lightbox-animate {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* שמירה על יחס תמונה נקי בגלריה */
+    .card-image-wrap {
+      aspect-ratio: 4 / 5;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- כותרת ראשית נקייה ופשוטה -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 text-center">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+        קטלוג דגמים
+      </h1>
+      <p class="text-sm sm:text-base text-gray-600 mt-1">
+        לחצו על כל תמונה להגדלה ודפדוף נוח
+      </p>
+    </div>
+  </header>
+
+  <!-- רשת התמונות הראשית (2 עמודות בנייד, 3-4 במחשב) -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+      <!-- כרטיסי הדגמים נוצרים דינמית דרך JavaScript -->
+    </div>
+  </main>
+
+  <!-- כותרת תחתונה מינימליסטית -->
+  <footer class="py-6 text-center text-xs text-gray-500">
+    קטלוג דגמים &bull; 22 דגמים
+  </footer>
+
+  <!-- תצוגת מסך מלא (Lightbox) להגדלה ודפדוף -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden bg-black/95 flex-col items-center justify-between p-3 sm:p-6 select-none"
+    role="dialog"
+    aria-modal="true"
+    aria-label="תצוגת דגם מוגדלת"
+  >
+    <!-- סרגל עליון: מונה תמונות וכפתור סגירה -->
+    <div class="w-full max-w-5xl flex items-center justify-between text-white z-10">
+      <span id="lightboxCounter" class="text-sm sm:text-base font-medium bg-white/10 px-3 py-1 rounded-full">
+        1 / 22
+      </span>
+      <button
+        id="closeLightboxBtn"
+        type="button"
+        aria-label="סגירה"
+        class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 flex items-center justify-center transition cursor-pointer"
+      >
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- אזור התמונה המוגדלת + כפתורי דפדוף ימינה ושמאלה -->
+    <div class="relative w-full flex-1 flex items-center justify-center my-3 overflow-hidden" id="lightboxStage">
+      <!-- כפתור הקודם (ב-RTL ממוקם מימין) -->
+      <button
+        id="prevBtn"
+        type="button"
+        aria-label="הדגם הקודם"
+        class="absolute right-1 sm:right-4 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 active:bg-white/40 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- התמונה עצמה -->
+      <img
+        id="lightboxImage"
+        src=""
+        alt=""
+        class="max-h-[76vh] max-w-full object-contain rounded-lg shadow-2xl lightbox-animate"
+      />
+
+      <!-- כפתור הבא (ב-RTL ממוקם משמאל) -->
+      <button
+        id="nextBtn"
+        type="button"
+        aria-label="הדגם הבא"
+        class="absolute left-1 sm:left-4 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 active:bg-white/40 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- כיתוב תחתון: שם הדגם ותווית עמיד בשמש אם רלוונטי -->
+    <div class="w-full max-w-xl flex flex-wrap items-center justify-center gap-3 z-10 pb-1">
+      <div id="lightboxTitle" class="bg-white text-black font-bold text-lg sm:text-xl px-5 py-1.5 rounded-full shadow">
+        דגם 1
+      </div>
+      <div id="lightboxSunBadge" class="hidden items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm sm:text-base px-4 py-1.5 rounded-full shadow">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+        </svg>
+        <span>עמיד בשמש</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // מספר הדגמים הכולל ורשימת הדגמים העמידים בשמש
+    const TOTAL_MODELS = 22;
+    const SUN_RESISTANT_MODELS = new Set([9, 11, 15, 16, 18, 20, 22]);
+
+    // מערך כל הדגמים בסדר מספרי מדויק (1.jpeg עד 22.jpeg)
+    const models = Array.from({ length: TOTAL_MODELS }, (_, index) => {
+      const id = index + 1;
+      return {
+        id,
+        title: `דגם ${id}`,
+        src: `${id}.jpeg`,
+        sunResistant: SUN_RESISTANT_MODELS.has(id)
+      };
+    });
+
+    // אלמנטים מרכזיים ב-DOM
+    const catalogGrid = document.getElementById('catalogGrid');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxSunBadge = document.getElementById('lightboxSunBadge');
+    const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentIndex = 0;
+
+    // יצירת אייקון שמש קטן ב-SVG
+    const sunIconSvg = `
+      <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+      </svg>
+    `;
+
+    // בניית כרטיסי הקטלוג בגלריה
+    function renderCatalog() {
+      const fragment = document.createDocumentFragment();
+
+      models.forEach((model, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'group bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col text-right cursor-pointer focus:outline-none focus:ring-2 focus:ring-black/20';
+        card.setAttribute('aria-label', `${model.title}${model.sunResistant ? ' - עמיד בשמש' : ''}`);
+
+        // יצירת התמונה עם fallback נקי למקרה שהקובץ טרם הוצמד לאותה תיקייה
+        const imageWrap = document.createElement('div');
+        imageWrap.className = 'card-image-wrap relative w-full bg-gray-100 overflow-hidden';
+
+        const img = document.createElement('img');
+        img.src = model.src;
+        img.alt = model.title;
+        img.loading = 'lazy';
+        img.className = 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105';
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = `https://placehold.co/600x750/f1f5f9/334155?text=${encodeURIComponent(model.title)}`;
+        };
+        imageWrap.appendChild(img);
+
+        // אם הדגם עמיד בשמש, מציגים גם תווית בולטת על פינת התמונה
+        if (model.sunResistant) {
+          const badgeOverlay = document.createElement('span');
+          badgeOverlay.className =
+            'absolute top-2 right-2 inline-flex items-center gap-1 bg-amber-100/95 text-amber-900 border border-amber-300 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm backdrop-blur-sm';
+          badgeOverlay.innerHTML = `${sunIconSvg}<span>עמיד בשמש</span>`;
+          imageWrap.appendChild(badgeOverlay);
+        }
+
+        // אזור הכיתוב מתחת לתמונה: שם הדגם מודגש בשחור
+        const infoBar = document.createElement('div');
+        infoBar.className = 'px-3 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-1.5 bg-white';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'text-base sm:text-lg font-bold text-black';
+        titleEl.textContent = model.title;
+        infoBar.appendChild(titleEl);
+
+        if (model.sunResistant) {
+          const badgeInline = document.createElement('span');
+          badgeInline.className =
+            'inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold px-2 py-0.5 rounded-md';
+          badgeInline.innerHTML = `${sunIconSvg}<span>עמיד בשמש</span>`;
+          infoBar.appendChild(badgeInline);
+        }
+
+        card.appendChild(imageWrap);
+        card.appendChild(infoBar);
+        card.addEventListener('click', () => openLightbox(index));
+        fragment.appendChild(card);
+      });
+
+      catalogGrid.appendChild(fragment);
+    }
+
+    // פתיחת תצוגת המסך המלא
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightboxView();
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // סגירת תצוגת המסך המלא
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // עדכון תוכן התצוגה המוגדלת לפי הדגם הנוכחי
+    function updateLightboxView() {
+      const model = models[currentIndex];
+      // אתחול מחדש של אנימציית הכניסה
+      lightboxImage.classList.remove('lightbox-animate');
+      void lightboxImage.offsetWidth;
+      lightboxImage.classList.add('lightbox-animate');
+
+      lightboxImage.src = model.src;
+      lightboxImage.alt = model.title;
+      lightboxImage.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/800x1000/1f2937/f8fafc?text=${encodeURIComponent(model.title)}`;
+      };
+
+      lightboxTitle.textContent = model.title;
+      lightboxCounter.textContent = `${model.id} / ${TOTAL_MODELS}`;
+
+      if (model.sunResistant) {
+        lightboxSunBadge.classList.remove('hidden');
+        lightboxSunBadge.classList.add('inline-flex');
+      } else {
+        lightboxSunBadge.classList.add('hidden');
+        lightboxSunBadge.classList.remove('inline-flex');
+      }
+    }
+
+    // מעבר לדגם הבא או הקודם במעגל סגור
+    function showNext() {
+      currentIndex = (currentIndex + 1) % TOTAL_MODELS;
+      updateLightboxView();
+    }
+
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + TOTAL_MODELS) % TOTAL_MODELS;
+      updateLightboxView();
+    }
+
+    // אירועי לחיצה לכפתורים
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showNext();
+    });
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPrev();
+    });
+
+    // סגירה בלחיצה מחוץ לתמונה
+    lightboxStage.addEventListener('click', (e) => {
+      if (e.target === lightboxStage) {
+        closeLightbox();
+      }
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    // תמיכה במקשי מקלדת (חצים ו-Escape) בהתאמה ל-RTL
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showNext();
+      if (e.key === 'ArrowRight') showPrev();
+    });
+
+    // תמיכה בהחלקת אצבע (Swipe) בנייד
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    lightboxStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    lightboxStage.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        // ב-RTL החלקה ימינה מעבירה לדגם הבא והחלקה שמאלה לדגם הקודם
+        if (diff < 0) {
+          showNext();
+        } else {
+          showPrev();
+        }
+      }
+    }, { passive: true });
+
+    // הפעלת בניית הקטלוג בטעינת העמוד
+    renderCatalog();
+  </script>
+</body>
+</html>
